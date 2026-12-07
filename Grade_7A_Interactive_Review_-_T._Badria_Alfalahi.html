@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7A Interactive Review | T. Badria Alfalahi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for Interactive Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti for Celebration Reinforcement -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 30px -5px rgba(30, 58, 138, 0.08);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px -3px rgba(37, 99, 235, 0.4);
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+    <!-- Top Header Banner with Teacher Name -->
+    <header class="bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-800 text-white shadow-xl sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-400 text-blue-950 flex items-center justify-center text-2xl font-bold shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight">Grade 7A Interactive Review</h1>
+                        <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">Semester 1</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-blue-200 font-medium">
+                        <i class="fa-solid fa-chalkboard-user mr-1 text-amber-300"></i> Prepared by: <span class="text-white font-bold">T. Badria Alfalahi</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Score, Streak, Spinner & Sound Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <button onclick="openSpinnerModal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5" title="Pick a Student Name">
+                    <i class="fa-solid fa-dharmachakra fa-spin" style="animation-duration: 8s;"></i>
+                    <span>Name Wheel</span>
+                </button>
+                <div class="bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2" title="Current Streak">
+                    <i class="fa-solid fa-fire text-orange-400 text-base sm:text-lg"></i>
+                    <span id="streakDisplay" class="font-bold text-sm sm:text-base">0</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 flex items-center gap-2" title="Total Points">
+                    <i class="fa-solid fa-star text-amber-400 text-base sm:text-lg"></i>
+                    <span id="scoreDisplay" class="font-bold text-sm sm:text-base">0</span>
+                    <span class="text-xs text-blue-200 hidden sm:inline">pts</span>
+                </div>
+                <button id="soundToggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition text-white" title="Toggle Sound Effects">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="w-full bg-blue-950/60 h-2">
+            <div id="globalProgress" class="bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Toast Feedback Banner (Floating Motivation) -->
+    <div id="feedbackToast" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 pointer-events-none transform translate-y-24 opacity-0 transition-all duration-300">
+        <div id="toastCard" class="rounded-2xl p-4 shadow-2xl border-2 flex items-center gap-3 bg-white">
+            <div id="toastIcon" class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0"></div>
+            <div>
+                <h4 id="toastTitle" class="font-bold text-sm sm:text-base"></h4>
+                <p id="toastMessage" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Name Spinner Wheel Modal -->
+    <div id="spinnerModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 animate-pop max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-dharmachakra"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Student Name Spinner</h3>
+                        <p class="text-xs text-slate-500">Spin to choose who answers next!</p>
+                    </div>
+                </div>
+                <button onclick="closeSpinnerModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Wheel Canvas Area -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+                        <!-- Pointer Arrow -->
+                        <div class="absolute -top-3 z-20 text-rose-600 text-3xl drop-shadow-md">
+                            <i class="fa-solid fa-caret-down"></i>
+                        </div>
+                        <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+                        <!-- Center Spin Button -->
+                        <button id="spinBtn" onclick="spinWheel()" class="absolute z-10 w-16 h-16 rounded-full bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs uppercase tracking-wider border-4 border-amber-400 shadow-lg transition transform active:scale-95">
+                            SPIN!
+                        </button>
+                    </div>
+
+                    <!-- Winner Display -->
+                    <div id="winnerBanner" class="mt-4 w-full text-center p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 hidden">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 block">Selected Student</span>
+                        <span id="winnerName" class="text-xl sm:text-2xl font-extrabold text-blue-950"></span>
+                    </div>
+                </div>
+
+                <!-- Names Editor -->
+                <div class="flex flex-col h-full">
+                    <label for="studentNamesInput" class="text-sm font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                        <span>Class Names (one per line)</span>
+                        <span id="nameCountBadge" class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">0 names</span>
+                    </label>
+                    <textarea id="studentNamesInput" rows="7" oninput="updateWheelNames()" class="w-full rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none p-3 text-sm font-medium text-slate-800 resize-none" placeholder="Enter student names, one per line..."></textarea>
+                    <div class="flex items-center justify-between gap-2 mt-3">
+                        <button onclick="removeSelectedWinner()" id="removeWinnerBtn" disabled class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 disabled:opacity-40 text-rose-700 font-semibold text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-minus"></i> Remove Chosen
+                        </button>
+                        <button onclick="spinWheel()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> Spin Wheel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 pt-6">
+
+        <!-- Unit Navigation Pills -->
+        <nav class="flex overflow-x-auto gap-2 pb-3 mb-6 no-scrollbar" aria-label="Units Navigation">
+            <button onclick="selectUnit('welcome')" id="tab-welcome" class="unit-tab tab-active shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>👋</span> Welcome: WOW! Team
+            </button>
+            <button onclick="selectUnit('unit1')" id="tab-unit1" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🎬</span> Unit 1: Entertainment
+            </button>
+            <button onclick="selectUnit('unit2')" id="tab-unit2" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🐆</span> Unit 2: Awesome Animals
+            </button>
+            <button onclick="selectUnit('unit3')" id="tab-unit3" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>✈️</span> Unit 3: Travel
+            </button>
+            <button onclick="selectUnit('club1')" id="tab-club1" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🌍</span> Learning Club 1
+            </button>
+            <button onclick="selectUnit('exam')" id="tab-exam" class="unit-tab shrink-0 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 bg-white text-slate-700 shadow-sm border border-slate-200/80 transition">
+                <span>🏆</span> Final Exam Practice
+            </button>
+        </nav>
+
+        <!-- Unit Header & Quick Stats -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span id="unitBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-700 mb-2">Welcome Unit</span>
+                <h2 id="unitTitle" class="text-2xl sm:text-3xl font-bold text-slate-900">Meet the WOW! Team</h2>
+                <p id="unitDesc" class="text-slate-600 text-sm sm:text-base mt-1">Review magazine vocabulary, introductions, and getting to know the team.</p>
+            </div>
+            <div class="flex items-center gap-3 self-start sm:self-center">
+                <div class="bg-slate-100 px-4 py-2.5 rounded-2xl text-center">
+                    <span class="block text-xs text-slate-500 font-semibold uppercase">Unit Progress</span>
+                    <span id="unitProgressText" class="text-lg font-extrabold text-blue-700">0 / 0</span>
+                </div>
+                <button onclick="resetCurrentUnit()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2" title="Retry this unit">
+                    <i class="fa-solid fa-rotate-right"></i> <span class="hidden md:inline">Reset Unit</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Questions Container -->
+        <div id="questionsContainer" class="space-y-6"></div>
+
+        <!-- Unit Completion Celebration Card -->
+        <div id="unitCompleteBanner" class="hidden mt-8 glass-card rounded-3xl p-8 text-center border-2 border-emerald-400 bg-gradient-to-b from-emerald-50 to-white animate-pop">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Outstanding Work, Champion!</h3>
+            <p id="unitCompleteMsg" class="text-slate-600 max-w-lg mx-auto mb-6">You have completed all activities in this section with instant feedback.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="nextUnit()" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
+                    Continue to Next Unit <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200/80 text-center text-slate-500 text-xs sm:text-sm">
+        <p class="font-semibold text-slate-700">Grade 7A English Language Interactive Review • Semester One</p>
+        <p class="mt-1">Prepared by <span class="font-bold text-blue-800">T. Badria Alfalahi</span></p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. AUDIO ENGINE (Tone.js Web Audio Synth)
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-red-300';
+            showToast(
+                soundEnabled ? 'Sound Effects On' : 'Sound Effects Muted',
+                soundEnabled ? 'Audio feedback is active!' : 'Audio feedback is muted.',
+                'info'
+            );
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                initAudio();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    synth.triggerAttackRelease(["C6"], "8n", now + 0.12);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Eb3"], "8n", now);
+                } else if (type === 'complete') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                    synth.triggerAttackRelease(["E5", "G5", "C6", "E6"], "4n", now + 0.2);
+                } else if (type === 'tick') {
+                    synth.triggerAttackRelease(["G5"], "32n", now);
+                }
+            } catch (e) {
+                // Ignore audio context block before user interaction
+            }
+        }
+// ... existing code ... -->
+        const praiseMessages = [
+            "Brilliant job! Keep it up! 🌟",
+            "Spot on! You're an English superstar! 🚀",
+            "Awesome! T. Badria would be proud! 👏",
+            "Fantastic work! Streak growing! 🔥",
+            "Bullseye! Nailed it! 🎯",
+            "Superb! You know your stuff! 🏆"
+        ];
+// ... existing code ... -->
+        function triggerMiniConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 28,
+                    spread: 50,
+                    origin: { y: 0.75 }
+                });
+            }
+        }
+
+        // ==========================================
+        // 6. STUDENT NAME SPINNER WHEEL LOGIC
+        // ==========================================
+        let studentNames = [
+            "Fatma", "Muna", "Sara", "Aisha", "Reem",
+            "Noor", "Laila", "Maryam", "Huda", "Salma"
+        ];
+        let wheelAngle = 0;
+        let isSpinning = false;
+        let lastWinner = null;
+        const wheelColors = [
+            "#2563eb", "#f59e0b", "#10b981", "#8b5cf6",
+            "#ec4899", "#06b6d4", "#f97316", "#6366f1"
+        ];
+
+        function openSpinnerModal() {
+            const modal = document.getElementById('spinnerModal');
+            modal.classList.remove('hidden');
+            const input = document.getElementById('studentNamesInput');
+            if (!input.value.trim()) {
+                input.value = studentNames.join('\n');
+            }
+            updateWheelNames();
+        }
+
+        function closeSpinnerModal() {
+            document.getElementById('spinnerModal').classList.add('hidden');
+        }
+
+        function updateWheelNames() {
+            const raw = document.getElementById('studentNamesInput').value;
+            studentNames = raw.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+            document.getElementById('nameCountBadge').textContent = `${studentNames.length} names`;
+            drawWheel();
+        }
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = 300;
+            canvas.width = size;
+            canvas.height = size;
+            const center = size / 2;
+            const radius = center - 6;
+
+            ctx.clearRect(0, 0, size, size);
+
+            if (studentNames.length === 0) {
+                ctx.fillStyle = "#e2e8f0";
+                ctx.beginPath();
+                ctx.arc(center, center, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#64748b";
+                ctx.font = "bold 16px Inter";
+                ctx.textAlign = "center";
+                ctx.fillText("Add names to spin!", center, center);
+                return;
+            }
+
+            const arc = (Math.PI * 2) / studentNames.length;
+
+            studentNames.forEach((name, i) => {
+                const startAngle = wheelAngle + i * arc;
+                const endAngle = startAngle + arc;
+
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = wheelColors[i % wheelColors.length];
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "#ffffff";
+                ctx.stroke();
+
+                // Draw Name Text
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 15px Inter";
+                const displayName = name.length > 13 ? name.slice(0, 12) + "…" : name;
+                ctx.fillText(displayName, radius - 18, 5);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            if (isSpinning || studentNames.length === 0) return;
+            isSpinning = true;
+            document.getElementById('winnerBanner').classList.add('hidden');
+            document.getElementById('removeWinnerBtn').disabled = true;
+
+            const spinDuration = 3600; // ms
+            const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
+            const startAngle = wheelAngle;
+            const startTime = performance.now();
+            let lastSegment = -1;
+
+            function animateSpin(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                // Ease-out cubic
+                const ease = 1 - Math.pow(1 - progress, 3);
+                wheelAngle = startAngle + extraSpins * ease;
+
+                // Play tick sound when crossing segments
+                const arc = (Math.PI * 2) / studentNames.length;
+                const currentSeg = Math.floor(((wheelAngle % (Math.PI * 2)) + Math.PI * 2) / arc) % studentNames.length;
+                if (currentSeg !== lastSegment) {
+                    playSound('tick');
+                    lastSegment = currentSeg;
+                }
+
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    isSpinning = false;
+                    // Pointer is at top (-Math.PI / 2)
+                    const normalized = (wheelAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                    const pointerAngle = (Math.PI * 1.5 - normalized + Math.PI * 2) % (Math.PI * 2);
+                    const winningIndex = Math.floor(pointerAngle / arc) % studentNames.length;
+                    lastWinner = studentNames[winningIndex];
+
+                    document.getElementById('winnerName').textContent = `🎉 ${lastWinner} 🎉`;
+                    document.getElementById('winnerBanner').classList.remove('hidden');
+                    document.getElementById('removeWinnerBtn').disabled = false;
+                    playSound('complete');
+                    triggerMiniConfetti();
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        function removeSelectedWinner() {
+            if (!lastWinner) return;
+            studentNames = studentNames.filter(n => n !== lastWinner);
+            document.getElementById('studentNamesInput').value = studentNames.join('\n');
+            lastWinner = null;
+            document.getElementById('winnerBanner').classList.add('hidden');
+            document.getElementById('removeWinnerBtn').disabled = true;
+            updateWheelNames();
+            showToast('Student Removed', 'Updated the wheel list for the next turn.', 'info');
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            selectUnit('welcome');
+        };
+    </script>
+</body>
+</html>
